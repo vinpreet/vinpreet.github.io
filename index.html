@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vinpreet Bagga · Software Engineer</title>
+  <meta name="description" content="Vinpreet Bagga, software engineer building backend services, data pipelines and finance automation in Python.">
+  <meta property="og:title" content="Vinpreet Bagga · Software Engineer">
+  <meta property="og:description" content="Backend services, data pipelines and finance automation in Python.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%232563eb'/><text x='50' y='68' font-size='52' text-anchor='middle' fill='white' font-family='system-ui,sans-serif' font-weight='700'>VB</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #fafaf9; --surface: #ffffff; --text: #18181b; --muted: #52525b; --faint: #a1a1aa;
+      --border: #e4e4e7; --accent: #2563eb; --accent-soft: #eff6ff; --chip: #f4f4f5;
+      --shadow: 0 1px 2px rgba(0,0,0,.04), 0 4px 16px rgba(0,0,0,.04);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0b0b0e; --surface: #141418; --text: #f4f4f5; --muted: #a1a1aa; --faint: #71717a;
+        --border: #27272a; --accent: #60a5fa; --accent-soft: #172036; --chip: #1f1f24;
+        --shadow: 0 1px 2px rgba(0,0,0,.3);
+      }
+    }
+    :root[data-theme="dark"] {
+      --bg: #0b0b0e; --surface: #141418; --text: #f4f4f5; --muted: #a1a1aa; --faint: #71717a;
+      --border: #27272a; --accent: #60a5fa; --accent-soft: #172036; --chip: #1f1f24;
+      --shadow: 0 1px 2px rgba(0,0,0,.3);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      font: 16px/1.6 Inter, system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code, .mono { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: .88em; }
+    .wrap { max-width: 920px; margin: 0 auto; padding: 0 20px; }
+
+    nav { position: sticky; top: 0; z-index: 10; backdrop-filter: blur(10px);
+          background: color-mix(in srgb, var(--bg) 82%, transparent); border-bottom: 1px solid var(--border); }
+    nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 56px; }
+    nav .brand { font-weight: 700; color: var(--text); }
+    nav ul { display: flex; gap: 22px; list-style: none; margin: 0; padding: 0; align-items: center; }
+    nav ul a { color: var(--muted); font-size: 14px; font-weight: 500; }
+    nav ul a:hover { color: var(--text); text-decoration: none; }
+    #theme { background: none; border: 1px solid var(--border); color: var(--muted); border-radius: 8px;
+             width: 32px; height: 32px; cursor: pointer; font-size: 15px; }
+
+    header.hero { padding: 88px 0 56px; }
+    .eyebrow { color: var(--accent); font-weight: 600; font-size: 14px; letter-spacing: .02em; }
+    h1 { font-size: clamp(36px, 6vw, 56px); line-height: 1.08; letter-spacing: -.03em; margin: 10px 0 18px; }
+    .lead { font-size: 19px; color: var(--muted); max-width: 640px; margin: 0 0 28px; }
+    .cta { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 10px;
+           font-weight: 600; font-size: 15px; border: 1px solid var(--border); color: var(--text); background: var(--surface); }
+    .btn:hover { text-decoration: none; border-color: var(--faint); }
+    .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn.primary:hover { filter: brightness(1.08); }
+    .btn svg { width: 18px; height: 18px; }
+
+    section { padding: 48px 0; border-top: 1px solid var(--border); }
+    h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .1em; color: var(--faint); margin: 0 0 24px; font-weight: 600; }
+
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 44px; }
+    .stat { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    .stat b { display: block; font-size: 26px; letter-spacing: -.02em; }
+    .stat span { color: var(--muted); font-size: 13px; }
+
+    .projects { display: grid; gap: 18px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 24px;
+            box-shadow: var(--shadow); transition: border-color .15s, transform .15s; }
+    .card:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+    .card h3 { margin: 0; font-size: 20px; letter-spacing: -.01em; }
+    .card h3 a { color: var(--text); }
+    .card .kind { font-size: 13px; color: var(--accent); font-weight: 600; }
+    .card p { color: var(--muted); margin: 10px 0 14px; }
+    .card ul { margin: 0 0 16px; padding-left: 18px; color: var(--muted); font-size: 15px; }
+    .card li { margin: 4px 0; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip { background: var(--chip); color: var(--muted); border-radius: 999px; padding: 3px 10px; font-size: 12.5px; font-weight: 500; }
+    .card .links { display: flex; gap: 16px; margin-top: 16px; font-size: 14px; font-weight: 600; }
+
+    .skills { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+    .skill { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+    .skill h4 { margin: 0 0 10px; font-size: 15px; }
+
+    .about p { color: var(--muted); max-width: 680px; font-size: 17px; }
+    .principles { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-top: 20px; }
+    .principle { border-left: 3px solid var(--accent); padding: 4px 0 4px 14px; }
+    .principle b { display: block; }
+    .principle span { color: var(--muted); font-size: 15px; }
+
+    footer { padding: 48px 0 64px; border-top: 1px solid var(--border); color: var(--faint); font-size: 14px; }
+    footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+
+    @media (max-width: 640px) {
+      nav ul li.hide-sm { display: none; }
+      header.hero { padding: 56px 0 40px; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="wrap">
+      <a class="brand" href="#">Vinpreet Bagga</a>
+      <ul>
+        <li><a href="#projects">Projects</a></li>
+        <li class="hide-sm"><a href="#skills">Skills</a></li>
+        <li class="hide-sm"><a href="#about">About</a></li>
+        <li><a href="https://github.com/vinpreet">GitHub</a></li>
+        <li><button id="theme" aria-label="Toggle colour theme">◐</button></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <header class="hero">
+      <div class="eyebrow">Software Engineer · Python · Backend &amp; Data</div>
+      <h1>I build software that turns manual finance work into reliable, tested systems.</h1>
+      <p class="lead">
+        Backend services, data pipelines and automation in Python. I care about correctness
+        (money is integer cents, never floats), clear error reporting, and code that other
+        people can run, test and trust.
+      </p>
+      <div class="cta">
+        <a class="btn primary" href="#projects">View projects</a>
+        <a class="btn" href="https://github.com/vinpreet">
+          <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+          github.com/vinpreet
+        </a>
+      </div>
+      <div class="stats">
+        <div class="stat"><b>4</b><span>open-source projects</span></div>
+        <div class="stat"><b>150+</b><span>automated tests</span></div>
+        <div class="stat"><b>3.11–3.13</b><span>Python versions in CI</span></div>
+        <div class="stat"><b>100%</b><span>repos with CI &amp; docs</span></div>
+      </div>
+    </header>
+
+    <section id="projects">
+      <h2>Projects</h2>
+      <div class="projects">
+
+        <article class="card">
+          <div class="card-head">
+            <h3><a href="https://github.com/vinpreet/recon-kit">recon-kit</a></h3>
+            <span class="kind">Python library + CLI</span>
+          </div>
+          <p>A reconciliation engine that matches two financial data sources (ledger vs bank, invoices vs payments) and produces an Excel report that explains every exception.</p>
+          <ul>
+            <li>Five matching strategies, from exact pairing to subset-sum grouping and fuzzy name matching for mistyped references</li>
+            <li>Integer-cent money maths and deterministic output whatever the row order</li>
+            <li>An end-to-end test plants every type of problem in synthetic data and checks the engine finds exactly those</li>
+          </ul>
+          <div class="chips"><span class="chip">Python</span><span class="chip">pandas</span><span class="chip">openpyxl</span><span class="chip">pytest</span><span class="chip">GitHub Actions</span></div>
+          <div class="links"><a href="https://github.com/vinpreet/recon-kit">Code →</a></div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <h3><a href="https://github.com/vinpreet/ledger-api">ledger-api</a></h3>
+            <span class="kind">REST service</span>
+          </div>
+          <p>A double-entry bookkeeping API with the guarantees accounting systems need: every entry balances, posted entries are immutable, and retries are safe.</p>
+          <ul>
+            <li>Idempotency keys on writes; corrections handled through reversal entries</li>
+            <li>Cursor pagination, trial balance and point-in-time account balances</li>
+            <li>Randomised tests check that the trial balance always sums to zero; runs on SQLite or Postgres</li>
+          </ul>
+          <div class="chips"><span class="chip">FastAPI</span><span class="chip">SQLAlchemy 2</span><span class="chip">Pydantic</span><span class="chip">PostgreSQL</span><span class="chip">Docker</span></div>
+          <div class="links"><a href="https://github.com/vinpreet/ledger-api">Code →</a></div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <h3><a href="https://github.com/vinpreet/recon-web">recon-web</a></h3>
+            <span class="kind">Web application</span>
+          </div>
+          <p>A browser front end for recon-kit: upload two files, confirm the column mapping it suggests, review the results and download the Excel report.</p>
+          <ul>
+            <li>Guesses which column is the key, amount, date and name from the file headers</li>
+            <li>Server-rendered UI with HTMX, plus a JSON API for automation</li>
+            <li>Safe uploads: size and type limits, isolated temp storage, automatic cleanup</li>
+          </ul>
+          <div class="chips"><span class="chip">FastAPI</span><span class="chip">Jinja2</span><span class="chip">HTMX</span><span class="chip">CSS</span><span class="chip">Docker</span></div>
+          <div class="links"><a href="https://github.com/vinpreet/recon-web">Code →</a></div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <h3><a href="https://github.com/vinpreet/job-runner">job-runner</a></h3>
+            <span class="kind">Scheduler / CLI</span>
+          </div>
+          <p>A lightweight scheduler for recurring back-office jobs such as "reconcile every Friday at 9:00", with retries, run history and alerts.</p>
+          <ul>
+            <li>Hand-written cron parser, with tests covering month ends, leap years and daylight-saving changes</li>
+            <li>Exponential backoff, timeouts, an overlap lock and graceful shutdown</li>
+            <li>Run history in SQLite; Slack, webhook and email notifiers</li>
+          </ul>
+          <div class="chips"><span class="chip">Python</span><span class="chip">SQLite</span><span class="chip">subprocess</span><span class="chip">zoneinfo</span><span class="chip">CLI</span></div>
+          <div class="links"><a href="https://github.com/vinpreet/job-runner">Code →</a></div>
+        </article>
+
+      </div>
+    </section>
+
+    <section id="skills">
+      <h2>Skills</h2>
+      <div class="skills">
+        <div class="skill"><h4>Languages</h4><div class="chips"><span class="chip">Python</span><span class="chip">SQL</span><span class="chip">HTML / CSS</span><span class="chip">Bash</span></div></div>
+        <div class="skill"><h4>Backend</h4><div class="chips"><span class="chip">FastAPI</span><span class="chip">SQLAlchemy</span><span class="chip">Pydantic</span><span class="chip">REST design</span></div></div>
+        <div class="skill"><h4>Data</h4><div class="chips"><span class="chip">pandas</span><span class="chip">PostgreSQL</span><span class="chip">SQLite</span><span class="chip">Excel automation</span></div></div>
+        <div class="skill"><h4>Engineering</h4><div class="chips"><span class="chip">pytest</span><span class="chip">GitHub Actions</span><span class="chip">Docker</span><span class="chip">Git</span><span class="chip">ruff</span></div></div>
+      </div>
+    </section>
+
+    <section id="about" class="about">
+      <h2>About</h2>
+      <p>
+        I'm a software engineer who works close to finance operations. The problems I like are the
+        ones where data from two systems should agree but doesn't, and a person spends hours finding
+        out why. My approach is to automate the routine 95%, and make the remaining 5% easy to review.
+      </p>
+      <div class="principles">
+        <div class="principle"><b>Correct first</b><span>Exact money maths, deterministic output and tests that plant the edge cases.</span></div>
+        <div class="principle"><b>Explain everything</b><span>No row silently dropped; every exception comes with a reason.</span></div>
+        <div class="principle"><b>Easy to run</b><span>One command to install, a demo with sample data, CI on every push.</span></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>© 2026 Vinpreet Bagga</span>
+      <span><a href="https://github.com/vinpreet">GitHub</a></span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var root = document.documentElement, btn = document.getElementById('theme');
+      try { var t = localStorage.getItem('theme'); if (t) root.setAttribute('data-theme', t); } catch (e) {}
+      btn.addEventListener('click', function () {
+        var dark = root.getAttribute('data-theme') === 'dark' ||
+          (!root.getAttribute('data-theme') && matchMedia('(prefers-color-scheme: dark)').matches);
+        var next = dark ? 'light' : 'dark';
+        root.setAttribute('data-theme', next);
+        try { localStorage.setItem('theme', next); } catch (e) {}
+      });
+    })();
+  </script>
+</body>
+</html>
