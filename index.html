@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Vinpreet Bagga · Software Engineer</title>
-  <meta name="description" content="Vinpreet Bagga, software engineer building backend services, data pipelines and finance automation in Python.">
+  <meta name="description" content="Vinpreet Singh Bagga, software engineer (4+ years) building backend services, microservices and automation in Python, C# / .NET and SQL.">
   <meta property="og:title" content="Vinpreet Bagga · Software Engineer">
   <meta property="og:description" content="Backend services, data pipelines and finance automation in Python.">
   <meta property="og:type" content="website">
@@ -96,6 +96,15 @@
     .principle b { display: block; }
     .principle span { color: var(--muted); font-size: 15px; }
 
+    .muted { color: var(--muted); font-size: 15px; }
+    .timeline { display: grid; gap: 18px; }
+    .job { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px 24px; }
+    .job-head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: baseline; }
+    .job h3 { margin: 0; font-size: 18px; }
+    .job .org { color: var(--muted); font-size: 15px; }
+    .job .when { color: var(--faint); font-size: 14px; font-weight: 500; white-space: nowrap; }
+    .job ul { margin: 12px 0 14px; padding-left: 18px; color: var(--muted); font-size: 15px; }
+    .job li { margin: 5px 0; }
     footer { padding: 48px 0 64px; border-top: 1px solid var(--border); color: var(--faint); font-size: 14px; }
     footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 
@@ -111,6 +120,7 @@
     <div class="wrap">
       <a class="brand" href="#">Vinpreet Bagga</a>
       <ul>
+        <li><a href="#experience">Experience</a></li>
         <li><a href="#projects">Projects</a></li>
         <li class="hide-sm"><a href="#skills">Skills</a></li>
         <li class="hide-sm"><a href="#about">About</a></li>
@@ -122,27 +132,76 @@
 
   <main class="wrap">
     <header class="hero">
-      <div class="eyebrow">Software Engineer · Python · Backend &amp; Data</div>
-      <h1>I build software that turns manual finance work into reliable, tested systems.</h1>
+      <div class="eyebrow">Software Engineer · Tempe, AZ</div>
+      <h1>Backend services, microservices and automation that replace manual work.</h1>
       <p class="lead">
-        Backend services, data pipelines and automation in Python. I care about correctness
-        (money is integer cents, never floats), clear error reporting, and code that other
-        people can run, test and trust.
+        Software engineer with 4+ years of experience building backend applications, event-driven
+        microservices, REST APIs and data integrations in Python, C# / .NET and SQL. I care about
+        correctness, clear error reporting, and code other people can run, test and trust.
       </p>
       <div class="cta">
         <a class="btn primary" href="#projects">View projects</a>
+        <a class="btn" href="mailto:vinpreetb060702@gmail.com">Email me</a>
         <a class="btn" href="https://github.com/vinpreet">
           <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
           github.com/vinpreet
         </a>
       </div>
       <div class="stats">
+        <div class="stat"><b>4+ yrs</b><span>software engineering</span></div>
+        <div class="stat"><b>M.S. IT</b><span>Arizona State · 4.0 GPA</span></div>
         <div class="stat"><b>4</b><span>open-source projects</span></div>
-        <div class="stat"><b>150+</b><span>automated tests</span></div>
-        <div class="stat"><b>3.11–3.13</b><span>Python versions in CI</span></div>
-        <div class="stat"><b>100%</b><span>repos with CI &amp; docs</span></div>
+        <div class="stat"><b>4</b><span>certifications</span></div>
       </div>
     </header>
+
+    <section id="experience">
+      <h2>Experience</h2>
+      <div class="timeline">
+
+        <div class="job">
+          <div class="job-head">
+            <div><h3>Software Engineer</h3><span class="org">Ascent Administration Services · Arizona</span></div>
+            <span class="when">Jun 2026 – Present</span>
+          </div>
+          <ul>
+            <li>Develop microservices for a CRM v2 platform in C# and .NET Core 6, behind a custom ASP.NET Core API Gateway that routes requests and enforces authorization across the CRM and user-access services, all documented in Swagger.</li>
+            <li>Implemented event-driven communication with a RabbitMQ event bus and integration event handlers, so changes in one service (such as updated contact details) sync automatically to the CRM.</li>
+            <li>Build internal portal features for the Claims and Accounting teams to label, categorize and process high-volume claims records in real time, with REST integrations to Intuit that automate data entry.</li>
+            <li>Created an automated reconciliation tool in Python and SQL that finds monthly and yearly discrepancies in under a minute, replacing a multi-hour manual process, with validation checks, tests and error logging.</li>
+          </ul>
+          <div class="chips"><span class="chip">C#</span><span class="chip">.NET Core 6</span><span class="chip">ASP.NET Core</span><span class="chip">RabbitMQ</span><span class="chip">Python</span><span class="chip">SQL</span></div>
+        </div>
+
+        <div class="job">
+          <div class="job-head">
+            <div><h3>Data Analyst</h3><span class="org">ASU Decision Theater Network · Arizona</span></div>
+            <span class="when">May 2025 – May 2026</span>
+          </div>
+          <ul>
+            <li>Built Python automation and scheduled jobs that pulled data from REST APIs into PostgreSQL and fed dashboards automatically, cutting reporting time from 8 hours to under 2 per cycle across 3 programs.</li>
+            <li>Designed SQL stored procedures that resolved a 12% data inconsistency caused by duplicate-key join logic, and added automated validation checks before each refresh.</li>
+            <li>Delivered Power BI and Tableau dashboards with KPI summaries and drill-through views, reducing manual data requests by 50%.</li>
+          </ul>
+          <div class="chips"><span class="chip">Python</span><span class="chip">PostgreSQL</span><span class="chip">REST APIs</span><span class="chip">Power BI</span><span class="chip">Tableau</span></div>
+        </div>
+
+        <div class="job">
+          <div class="job-head">
+            <div><h3>Software Engineer</h3><span class="org">Infinite Infolab · India</span></div>
+            <span class="when">Jan 2022 – Jul 2024</span>
+          </div>
+          <ul>
+            <li>Developed Django and Flask backend modules that automated enterprise workflows, reducing manual processing by 35%.</li>
+            <li>Designed RESTful APIs for internal and external integrations, improving data-exchange efficiency by 30%.</li>
+            <li>Optimized PostgreSQL and MySQL queries, schemas and stored procedures, improving response times by 25%.</li>
+            <li>Implemented authentication, role-based access control, exception handling and logging, reducing recurring errors by 30%.</li>
+          </ul>
+          <div class="chips"><span class="chip">Python</span><span class="chip">Django</span><span class="chip">Flask</span><span class="chip">PostgreSQL</span><span class="chip">MySQL</span><span class="chip">RBAC</span></div>
+        </div>
+
+      </div>
+    </section>
 
     <section id="projects">
       <h2>Projects</h2>
@@ -214,19 +273,23 @@
     <section id="skills">
       <h2>Skills</h2>
       <div class="skills">
-        <div class="skill"><h4>Languages</h4><div class="chips"><span class="chip">Python</span><span class="chip">SQL</span><span class="chip">HTML / CSS</span><span class="chip">Bash</span></div></div>
-        <div class="skill"><h4>Backend</h4><div class="chips"><span class="chip">FastAPI</span><span class="chip">SQLAlchemy</span><span class="chip">Pydantic</span><span class="chip">REST design</span></div></div>
-        <div class="skill"><h4>Data</h4><div class="chips"><span class="chip">pandas</span><span class="chip">PostgreSQL</span><span class="chip">SQLite</span><span class="chip">Excel automation</span></div></div>
-        <div class="skill"><h4>Engineering</h4><div class="chips"><span class="chip">pytest</span><span class="chip">GitHub Actions</span><span class="chip">Docker</span><span class="chip">Git</span><span class="chip">ruff</span></div></div>
+        <div class="skill"><h4>Languages</h4><div class="chips"><span class="chip">Python</span><span class="chip">C#</span><span class="chip">SQL</span><span class="chip">HTML / CSS</span></div></div>
+        <div class="skill"><h4>Backend</h4><div class="chips"><span class="chip">.NET Core</span><span class="chip">ASP.NET Core</span><span class="chip">FastAPI</span><span class="chip">Django</span><span class="chip">Flask</span><span class="chip">REST APIs</span><span class="chip">Microservices</span></div></div>
+        <div class="skill"><h4>Messaging &amp; Security</h4><div class="chips"><span class="chip">RabbitMQ</span><span class="chip">Event-driven design</span><span class="chip">API Gateway</span><span class="chip">RBAC</span><span class="chip">Auth</span></div></div>
+        <div class="skill"><h4>Data</h4><div class="chips"><span class="chip">PostgreSQL</span><span class="chip">MySQL</span><span class="chip">pandas</span><span class="chip">NumPy</span><span class="chip">Power BI</span><span class="chip">Tableau</span></div></div>
+        <div class="skill"><h4>Engineering</h4><div class="chips"><span class="chip">Git / GitHub</span><span class="chip">pytest</span><span class="chip">GitHub Actions</span><span class="chip">Docker</span><span class="chip">Swagger</span><span class="chip">Postman</span></div></div>
+        <div class="skill"><h4>AI</h4><div class="chips"><span class="chip">AI API integration</span><span class="chip">Prompt engineering</span><span class="chip">AI-assisted development</span></div></div>
       </div>
     </section>
 
     <section id="about" class="about">
       <h2>About</h2>
       <p>
-        I'm a software engineer who works close to finance operations. The problems I like are the
-        ones where data from two systems should agree but doesn't, and a person spends hours finding
-        out why. My approach is to automate the routine 95%, and make the remaining 5% easy to review.
+        I'm a software engineer in Tempe, Arizona, with an M.S. in Information Technology from Arizona
+        State University. I've built Django and Flask backends, .NET microservices connected by RabbitMQ,
+        and the data pipelines and dashboards that sit on top of them. The problems I enjoy most are the
+        ones where data from two systems should agree but doesn't, and someone spends hours finding out
+        why. I automate the routine 95% and make the remaining 5% easy to review.
       </p>
       <div class="principles">
         <div class="principle"><b>Correct first</b><span>Exact money maths, deterministic output and tests that plant the edge cases.</span></div>
@@ -234,12 +297,31 @@
         <div class="principle"><b>Easy to run</b><span>One command to install, a demo with sample data, CI on every push.</span></div>
       </div>
     </section>
+
+    <section id="education">
+      <h2>Education &amp; Research</h2>
+      <div class="skills">
+        <div class="skill"><h4>M.S. Information Technology</h4><span class="muted">Arizona State University · May 2026<br>GPA 4.0 / 4.0</span></div>
+        <div class="skill"><h4>B.E. Computer Engineering</h4><span class="muted">MET's Institute of Engineering, India · May 2024<br>GPA 8.1 / 10</span></div>
+        <div class="skill"><h4>Published research</h4><span class="muted">Co-authored peer-reviewed computer-vision safety research: 94% detection accuracy on 10,000+ labelled samples (Python, TensorFlow, OpenCV).</span></div>
+        <div class="skill"><h4>Certifications</h4><span class="muted">Microsoft Azure AI Fundamentals · Microsoft Azure Fundamentals · Google Data Analytics Professional · Tableau Desktop Specialist</span></div>
+      </div>
+    </section>
+
+    <section id="contact" class="about">
+      <h2>Contact</h2>
+      <p>Open to software engineering roles: backend, platform and data engineering. The fastest way to reach me is email.</p>
+      <div class="cta">
+        <a class="btn primary" href="mailto:vinpreetb060702@gmail.com">vinpreetb060702@gmail.com</a>
+        <a class="btn" href="https://github.com/vinpreet">GitHub</a>
+      </div>
+    </section>
   </main>
 
   <footer>
     <div class="wrap">
-      <span>© 2026 Vinpreet Bagga</span>
-      <span><a href="https://github.com/vinpreet">GitHub</a></span>
+      <span>© 2026 Vinpreet Singh Bagga · Tempe, AZ</span>
+      <span><a href="mailto:vinpreetb060702@gmail.com">Email</a> · <a href="https://github.com/vinpreet">GitHub</a></span>
     </div>
   </footer>
 
