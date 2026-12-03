@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cron Playground · job-runner's cron parser in your browser</title>
+  <meta name="description" content="Type a cron expression and see it validated, described in plain English and scheduled in any time zone, with daylight-saving shifts highlighted. Powered by job-runner's Python cron parser running in your browser via Pyodide.">
+  <meta property="og:title" content="Cron Playground · job-runner's cron parser in your browser">
+  <meta property="og:description" content="Live cron validation, plain-English descriptions, next fire times in any time zone and DST edge cases, computed by real Python in WebAssembly.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://vinpreet.github.io/cron-playground/">
+  <meta property="og:image" content="https://vinpreet.github.io/playground-assets/screenshots/cron-light.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#2563eb">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%232563eb'/><text x='50' y='68' font-size='52' text-anchor='middle' fill='white' font-family='system-ui,sans-serif' font-weight='700'>VB</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../playground-assets/playground.css">
+  <style>
+    .expr-wrap { position: relative; }
+    #expr { height: 58px; font: 500 clamp(17px, 3.2vw, 24px) "JetBrains Mono", monospace; padding: 0 48px 0 16px; letter-spacing: .02em; border-width: 1.5px; }
+    #expr.invalid { border-color: var(--bad); }
+    #expr.valid { border-color: color-mix(in srgb, var(--good) 60%, var(--border)); }
+    .expr-state { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); width: 22px; height: 22px; border-radius: 50%;
+      display: grid; place-items: center; font-size: 13px; font-weight: 700; color: #fff; background: var(--faint); }
+    .expr-state.ok { background: var(--good); }
+    .expr-state.bad { background: var(--bad); }
+    .fields-legend { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 8px; font-size: 11.5px; color: var(--faint); text-align: center; }
+    .msg { margin-top: 12px; min-height: 46px; }
+    .describe { font-size: clamp(17px, 2.6vw, 21px); font-weight: 600; letter-spacing: -.01em; line-height: 1.35; margin: 0; }
+    .describe .q { color: var(--faint); }
+    .alias { margin-top: 6px; font-size: 13px; color: var(--muted); }
+    .chips-label { font-size: 12.5px; font-weight: 600; color: var(--muted); margin: 16px 0 8px; }
+    .controls { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto; gap: 12px; align-items: end; margin-top: 18px; }
+    @media (max-width: 720px) { .controls { grid-template-columns: 1fr; } }
+    .breakdown { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-top: 16px; }
+    .breakdown div { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; min-width: 0; }
+    .breakdown .f { font-size: 11px; font-weight: 600; color: var(--faint); text-transform: uppercase; letter-spacing: .04em; }
+    .breakdown code { display: block; font-size: 14px; color: var(--accent); margin: 2px 0; overflow-wrap: anywhere; }
+    .breakdown .v { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+    @media (max-width: 720px) { .breakdown { grid-template-columns: repeat(2, minmax(0, 1fr)); } .fields-legend { display: none; } }
+    .fires { list-style: none; margin: 0; padding: 0; counter-reset: fire; }
+    .fires li { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px 4px; border-bottom: 1px solid var(--border); counter-increment: fire; }
+    .fires li:last-child { border-bottom: 0; }
+    .fires li::before { content: counter(fire); width: 24px; height: 24px; border-radius: 7px; background: var(--surface-2); color: var(--muted); display: grid; place-items: center; font-size: 12px; font-weight: 600; }
+    .fires li:first-child::before { background: var(--grad); color: #fff; }
+    .fires .when { font-variant-numeric: tabular-nums; min-width: 0; }
+    .fires .when strong { font: 600 15px "JetBrains Mono", monospace; margin-right: 8px; }
+    .fires .when .d { color: var(--text); font-weight: 500; }
+    .fires .sub { font-size: 12px; color: var(--faint); font-family: "JetBrains Mono", monospace; }
+    .fires .rel { font-size: 12.5px; color: var(--muted); text-align: right; white-space: nowrap; }
+    .fires li.dst { background: color-mix(in srgb, var(--warn) 8%, transparent); border-radius: 10px; }
+    .fires .dst-text { font-size: 12.5px; color: var(--warn); margin-top: 3px; }
+    .cal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .cal-head .nav { display: flex; gap: 6px; }
+    .cal-head .nav .icon-btn { width: 32px; justify-content: center; padding: 0; }
+    .cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; margin-top: 12px; }
+    .cal .wd { font-size: 11px; font-weight: 600; color: var(--faint); text-align: center; padding-bottom: 2px; }
+    .cal .day { height: 38px; border-radius: 8px; background: var(--heat-0); display: grid; place-items: center; font-size: 12px; font-weight: 600;
+      color: var(--muted); position: relative; font-variant-numeric: tabular-nums; }
+    .cal .day.l1 { background: var(--heat-1); color: var(--text); }
+    .cal .day.l2 { background: var(--heat-2); color: #fff; }
+    .cal .day.l3 { background: var(--heat-3); color: #fff; }
+    .cal .day.l4 { background: var(--heat-4); color: #fff; }
+    .cal .day.next { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--violet); }
+    .cal .day.today::after { content: ""; position: absolute; bottom: 4px; width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
+    .cal .blank { background: none; }
+    .legend { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 12px; font-size: 12px; color: var(--muted); }
+    .legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+    .legend .ring { box-shadow: 0 0 0 2px var(--violet); background: var(--heat-0); }
+    .results-grid { display: grid; gap: 16px; grid-template-columns: 1fr; margin-top: 16px; }
+    @media (min-width: 900px) { .results-grid { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); } }
+    .results-grid > .card { margin: 0; }
+    .stale { opacity: .45; transition: opacity .2s; }
+  </style>
+</head>
+<body>
+  <!--
+    The cron parser is job-runner's src/job_runner/cron.py from https://github.com/vinpreet/job-runner,
+    copied byte-for-byte into py/cron.py. py/describe.py (plain-English text) and py/playground.py
+    (page glue) are written for this page; the scheduling itself is all job-runner's code.
+  -->
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="/"><span class="logo">VB</span><span>Vinpreet Bagga</span><span class="crumb">/ cron playground</span></a>
+      <nav>
+        <a class="icon-btn" href="https://github.com/vinpreet/job-runner" rel="noopener">
+          <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+          <span class="label">job-runner on GitHub</span></a>
+        <button id="theme" class="icon-btn" type="button" aria-label="Toggle colour theme">◐</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <span class="eyebrow">Live demo · real Python in your browser</span>
+      <h1>Cron <span class="grad-text">playground</span></h1>
+      <p class="lead">Type a cron expression and watch <a href="https://github.com/vinpreet/job-runner">job-runner</a>'s scheduler parse it: its own error messages, the next fire times in any time zone, and the daylight-saving edge cases (skipped and repeated hours) it handles. The parser is a dependency-free Python module running unmodified on Pyodide.</p>
+      <div class="privacy">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+        <span><strong>Runs entirely in this tab.</strong> No server is involved: Python is downloaded once, then every keystroke is evaluated locally.</span>
+      </div>
+    </section>
+
+    <section class="card" id="boot-card" aria-live="polite">
+      <div class="card-head"><h2>Starting Python</h2><span class="muted small">a few seconds on first visit, then cached</span></div>
+      <div class="boot" id="boot">
+        <div class="bar"><i></i></div>
+        <ol>
+          <li data-step="runtime">Download the Python runtime (Pyodide <span class="pv"></span>)</li>
+          <li data-step="packages">Load time-zone data (tzdata)</li>
+          <li data-step="modules">Load job-runner's cron.py</li>
+        </ol>
+        <div class="detail"></div>
+      </div>
+    </section>
+
+    <section class="card" id="editor">
+      <label for="expr" class="sr-only">Cron expression</label>
+      <div class="expr-wrap">
+        <input type="text" id="expr" value="*/15 9-17 * * MON-FRI" spellcheck="false" autocomplete="off" autocapitalize="off" disabled>
+        <span class="expr-state" id="expr-state" aria-hidden="true">…</span>
+      </div>
+      <div class="fields-legend" aria-hidden="true"><span>minute</span><span>hour</span><span>day of month</span><span>month</span><span>day of week</span></div>
+      <div class="msg" id="msg" aria-live="polite"><p class="describe"><span class="q">Waiting for Python…</span></p></div>
+
+      <div class="chips-label">Try one</div>
+      <div class="chips" id="chips">
+        <button class="chip" type="button" data-expr="0 9 * * FRI">0 9 * * FRI</button>
+        <button class="chip" type="button" data-expr="0 17 LW * *">0 17 LW * *</button>
+        <button class="chip" type="button" data-expr="*/15 9-17 * * MON-FRI">*/15 9-17 * * MON-FRI</button>
+        <button class="chip" type="button" data-expr="0 0 L * *">0 0 L * *</button>
+        <button class="chip" type="button" data-expr="@daily">@daily</button>
+        <button class="chip" type="button" data-expr="@weekly">@weekly</button>
+        <button class="chip" type="button" data-expr="0 9 1 * MON">0 9 1 * MON<small>DOM or DOW</small></button>
+        <button class="chip" type="button" data-expr="30 2 * * *" data-tz="America/New_York" data-start="2027-03-12T00:00">30 2 * * *<small>spring-forward</small></button>
+        <button class="chip" type="button" data-expr="*/30 * * * *" data-tz="Europe/London" data-start="2026-10-25T00:15">*/30 * * * *<small>fall-back</small></button>
+        <button class="chip" type="button" data-expr="0 0 30 2 *">0 0 30 2 *<small>never fires</small></button>
+      </div>
+
+      <div class="controls">
+        <label class="field">Time zone<select id="tz" disabled></select></label>
+        <label class="field">Start after<input type="datetime-local" id="start" disabled title="Leave blank to start from now"></label>
+        <button class="btn" id="now" type="button" disabled>Now</button>
+      </div>
+      <div class="breakdown" id="breakdown"></div>
+    </section>
+
+    <div class="results-grid" id="results">
+      <section class="card">
+        <div class="card-head"><h2>Next 10 fire times</h2><span class="muted small" id="fires-meta"></span></div>
+        <ol class="fires" id="fires"></ol>
+      </section>
+      <section class="card">
+        <div class="cal-head">
+          <h2 id="cal-title">Calendar</h2>
+          <div class="nav">
+            <button class="icon-btn" id="cal-prev" type="button" aria-label="Previous month">‹</button>
+            <button class="icon-btn" id="cal-next" type="button" aria-label="Next month">›</button>
+          </div>
+        </div>
+        <p class="muted small" id="cal-meta" style="margin:4px 0 0"></p>
+        <div class="cal" id="cal"></div>
+        <div class="legend"><span>Fires per day</span><i style="background:var(--heat-0)"></i>0<i style="background:var(--heat-2)"></i>1<i style="background:var(--heat-3)"></i>2-24<i style="background:var(--heat-4)"></i>25+<i class="ring" style="margin-left:8px"></i>in the next 10</div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <span>Parser: job-runner <code>cron.py</code>, unmodified · describer written for this page</span>
+      <span>Pyodide <span class="pv"></span> · <a href="/">vinpreet.github.io</a></span>
+    </div>
+  </footer>
+
+  <script src="../playground-assets/playground.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
