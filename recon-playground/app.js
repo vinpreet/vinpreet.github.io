@@ -212,19 +212,28 @@
       " · reconciled in " + Math.round(d.elapsed_ms) + " ms by recon-kit " + d.version + " in your browser";
     $("#sample-downloads").hidden = mode !== "sample";
 
-    $("#stats").innerHTML = [
-      { cls: "hero-stat", k: "Match rate", v: pct(s.match_rate),
-        sub: int(s.matched_left_records) + " " + esc(L) + " records matched" },
-      { k: "Records", v: int(s.left_records) + " / " + int(s.right_records), sub: esc(L) + " / " + esc(R) +
-        (s.skipped_left + s.skipped_right ? " · " + (s.skipped_left + s.skipped_right) + " skipped" : "") },
-      { k: "Totals", v: cents(s.left_total_cents), sub: esc(R) + " " + cents(s.right_total_cents) +
-        " · diff " + cents(s.left_total_cents - s.right_total_cents) },
-      { k: "Unmatched", v: int(s.unmatched_left) + " / " + int(s.unmatched_right),
-        sub: cents(s.unmatched_left_cents) + " / " + cents(s.unmatched_right_cents) },
-    ].map(function (c) {
-      return '<div class="stat ' + (c.cls || "") + '"><div class="k">' + c.k + '</div><div class="v">' + c.v +
-        '</div><div class="sub">' + c.sub + "</div></div>";
+    // Summary: a stamped match-rate figure beside a small ledger of the two sources.
+    var skipped = s.skipped_left + s.skipped_right;
+    var rowsHtml = [
+      ["Records", int(s.left_records), int(s.right_records)],
+      skipped ? ["Skipped (unreadable)", int(s.skipped_left), int(s.skipped_right)] : null,
+      ["Unmatched records", int(s.unmatched_left), int(s.unmatched_right), "exc"],
+      ["Unmatched amount", cents(s.unmatched_left_cents), cents(s.unmatched_right_cents), "exc"],
+    ].filter(Boolean).map(function (r) {
+      return '<tr' + (r[3] ? ' class="' + r[3] + '"' : "") + '><th scope="row">' + r[0] + '</th><td class="num">' + r[1] +
+        '</td><td class="num">' + r[2] + "</td></tr>";
     }).join("");
+    var diff = s.left_total_cents - s.right_total_cents;
+    $("#stats").innerHTML =
+      '<div class="stamp' + (d.fully_reconciled ? "" : " partial") + '" role="group" aria-label="Match rate">' +
+        '<svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>' +
+        '<span class="k">Match rate</span><span class="v">' + pct(s.match_rate) + "</span>" +
+        '<span class="sub">' + int(s.matched_left_records) + " " + esc(L) + " records matched</span></div>" +
+      '<table class="ledger totals"><caption class="sr-only">Summary of both sources</caption><thead><tr><th></th><th class="num">' + esc(L) +
+        '</th><th class="num">' + esc(R) + "</th></tr></thead><tbody>" + rowsHtml + "</tbody>" +
+        '<tfoot><tr class="total"><th scope="row">Total</th><td class="num">' + cents(s.left_total_cents) + '</td><td class="num">' +
+        cents(s.right_total_cents) + '</td></tr><tr class="diff' + (diff ? " exc" : "") + '"><th scope="row">Difference</th><td class="num">' +
+        cents(diff) + "</td><td></td></tr></tfoot></table>";
 
     var max = Math.max.apply(null, d.by_type.map(function (t) { return t.count; }).concat([1]));
     $("#match-total").textContent = int(s.matches) + " matches";
@@ -247,16 +256,18 @@
       $("#planted").innerHTML = d.planted.map(function (p) {
         var ok = p.planted === p.found, extra = !ok && p.key === "outside_window" && p.found > p.planted;
         if (extra) extraWindow = p.found - p.planted; else if (!ok) allOk = false;
-        var mark = ok ? '<span class="ok" aria-label="matches">✓</span>'
-          : extra ? '<span class="badge accent" title="See note below">+' + (p.found - p.planted) + "</span>"
-          : '<span class="no" aria-label="differs">✗</span>';
+        var mark = ok ? '<span class="ok" role="img" aria-label="matches">✓</span>'
+          : extra ? '<span class="tag review" title="See note below">+' + (p.found - p.planted) + "</span>"
+          : '<span class="no" role="img" aria-label="differs">✗</span>';
         return "<tr><td><strong>" + esc(p.label) + '</strong><div class="what">' + esc(p.what) + "</div></td>" +
           '<td class="num">' + int(p.planted) + '</td><td class="num">' + int(p.found) + "</td>" +
           '<td class="check">' + mark + "</td></tr>";
-      }).join("");
+      }).join("") + '<tr class="total"><td><strong>Total</strong></td><td class="num">' +
+        int(d.planted.reduce(function (a, p) { return a + p.planted; }, 0)) + '</td><td class="num">' +
+        int(d.planted.reduce(function (a, p) { return a + p.found; }, 0)) + "</td><td></td></tr>";
       var badge = $("#planted-badge"), note = $("#planted-note");
       badge.textContent = !allOk ? "differences" : extraWindow ? "every planted issue found" : "found exactly what was planted";
-      badge.className = "badge " + (allOk ? "good" : "bad");
+      badge.className = "tag " + (allOk ? "good" : "bad");
       note.hidden = !extraWindow;
       note.textContent = extraWindow ? "+" + extraWindow + ": with this seed, " + extraWindow +
         " re-presented cheque(s) cleared more than 5 days after the ledger date, so the engine also flags them as outside the 5-day window. " +
@@ -317,7 +328,20 @@
         return '<td class="' + (k === "money" ? "num" : k) + '">' + esc(text) + "</td>";
       }).join("") + "</tr>";
     }).join("");
-    return "<table><thead>" + head + "</thead><tbody>" + body + "</tbody></table>";
+    // Ledger-style footing: sum the money columns under a double rule.
+    var foot = "";
+    if (!opt.compact && t.rows.length && kinds.indexOf("money") >= 0) {
+      var labelled = false;
+      foot = '<tfoot><tr class="total">' + t.columns.map(function (c, i) {
+        if (kinds[i] === "money") {
+          var sum = t.rows.reduce(function (a, r) { return a + (typeof r[i] === "number" ? Math.round(r[i] * 100) : 0); }, 0);
+          return '<td class="num">' + esc(cents(sum)) + "</td>";
+        }
+        if (!labelled) { labelled = true; return "<td><strong>Total</strong> <span class=\"note\">" + int(t.rows.length) + " rows</span></td>"; }
+        return "<td></td>";
+      }).join("") + "</tr></tfoot>";
+    }
+    return '<table class="ledger"><thead>' + head + "</thead><tbody>" + body + "</tbody>" + foot + "</table>";
   }
 
   // ------------------------------------------------------------------ downloads

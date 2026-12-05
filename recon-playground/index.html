@@ -3,92 +3,47 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Reconciliation Playground · recon-kit in your browser</title>
+  <title>recon-kit · Reconciliation workbench</title>
   <meta name="description" content="Run recon-kit, a Python reconciliation engine, live in your browser with Pyodide. Reconcile a sample ledger against a bank statement, or your own CSV/XLSX files, and download the Excel exception report. Nothing leaves your device.">
-  <meta property="og:title" content="Reconciliation Playground · recon-kit in your browser">
+  <meta property="og:title" content="recon-kit · Reconciliation workbench">
   <meta property="og:description" content="A real Python reconciliation engine running in WebAssembly: match rates, exception hints and an Excel report, all computed locally.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://vinpreet.github.io/recon-playground/">
   <meta property="og:image" content="https://vinpreet.github.io/playground-assets/screenshots/recon-light.png">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#2563eb">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%232563eb'/><text x='50' y='68' font-size='52' text-anchor='middle' fill='white' font-family='system-ui,sans-serif' font-weight='700'>VB</text></svg>">
+  <meta name="theme-color" content="#f7f5ef" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0e1512" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='10' fill='%23166534'/><text x='50' y='71' font-size='62' text-anchor='middle' fill='%23f7f5ef' font-family='Georgia,serif' font-weight='700'>r</text></svg>">
+  <script>try { var t = localStorage.getItem("theme"); if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t); } catch (e) {}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../playground-assets/playground.css">
-  <style>
-    .mode-panel { margin-top: 16px; }
-    .planted-list { margin: 10px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 13.5px; color: var(--muted); }
-    .planted-list li { display: flex; gap: 8px; }
-    .planted-list li::before { content: ""; flex: none; width: 6px; height: 6px; margin-top: 8px; border-radius: 50%; background: var(--grad); }
-    .seed-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; margin-top: 16px; }
-    .seed-row label.field { width: 120px; }
-    .drop { position: relative; display: grid; place-items: center; text-align: center; gap: 4px; min-height: 108px; padding: 16px;
-      border: 1.5px dashed var(--border); border-radius: 12px; background: var(--surface-2); cursor: pointer; transition: border-color .15s, background .15s; }
-    .drop:hover, .drop.over { border-color: var(--accent); background: var(--accent-soft); }
-    .drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
-    .drop strong { font-size: 14px; }
-    .drop .file { font: 12.5px "JetBrains Mono", monospace; color: var(--accent); word-break: break-all; }
-    .side h3 { display: flex; align-items: center; gap: 8px; }
-    .side .pickers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
-    .side .pickers .wide { grid-column: 1 / -1; }
-    .preview { margin-top: 12px; max-height: 170px; font-size: 12px; }
-    .preview td, .preview th { padding: 5px 8px; white-space: nowrap; }
-    .rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; align-items: end; margin-top: 16px; }
-    .status-line { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: space-between; }
-    .status-line .left { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-    .status-pill { font-weight: 700; font-size: 13px; letter-spacing: .04em; padding: 6px 12px; border-radius: 999px; }
-    .status-pill.good { background: var(--good-soft); color: var(--good); }
-    .status-pill.warn { background: var(--warn-soft); color: var(--warn); }
-    .bars { display: grid; gap: 10px; }
-    .bar-row { display: grid; grid-template-columns: 150px 1fr 52px; gap: 12px; align-items: center; font-size: 13.5px; }
-    .bar-row .track { height: 22px; border-radius: 7px; background: var(--surface-2); overflow: hidden; }
-    .bar-row .fill { height: 100%; border-radius: 7px; background: var(--grad); min-width: 3px; transform-origin: left; animation: grow .6s ease both; }
-    .bar-row .n { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
-    .bar-row.zero .fill { background: var(--border); }
-    .bar-row.zero { color: var(--faint); }
-    @keyframes grow { from { transform: scaleX(0); } }
-    @media (max-width: 520px) { .bar-row { grid-template-columns: 110px 1fr 40px; gap: 8px; font-size: 12.5px; } }
-    .pvf td.check { width: 34px; text-align: center; }
-    .pvf .ok { color: var(--good); font-weight: 700; }
-    .pvf .no { color: var(--bad); font-weight: 700; }
-    .pvf td.what { color: var(--muted); font-size: 12.5px; }
-    .verdict { margin-top: 12px; }
-    .actions { display: flex; gap: 10px; flex-wrap: wrap; }
-    .note-cell { color: var(--muted); }
-    .side-label { width: 100%; max-width: 160px; height: 32px !important; font-weight: 600; }
-    @media (max-width: 420px) { .side .pickers { grid-template-columns: 1fr; } }
-  </style>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="recon.css">
 </head>
 <body>
   <!-- recon-kit source: https://github.com/vinpreet/recon-kit (wheel built from the same source, in ./wheels/) -->
   <header class="topbar">
     <div class="wrap">
-      <a class="brand" href="/"><span class="logo">VB</span><span>Vinpreet Bagga</span><span class="crumb">/ recon playground</span></a>
+      <a class="back" href="/">&larr; Vinpreet Bagga</a>
+      <span class="wordmark">recon-kit<span class="wm-sub">workbench</span></span>
       <nav>
-        <a class="icon-btn" href="https://github.com/vinpreet/recon-kit" rel="noopener">
-          <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
-          <span class="label">recon-kit on GitHub</span></a>
-        <button id="theme" class="icon-btn" type="button" aria-label="Toggle colour theme">◐</button>
+        <a class="nav-link" href="https://github.com/vinpreet/recon-kit" rel="noopener">GitHub<span class="hide-sm">&nbsp;repo</span></a>
+        <button id="theme" class="theme-btn" type="button" aria-label="Dark theme" aria-pressed="false">Dark</button>
       </nav>
     </div>
   </header>
 
   <main class="wrap">
-    <section class="hero">
-      <span class="eyebrow">Live demo · real Python in your browser</span>
-      <h1>Reconciliation <span class="grad-text">playground</span></h1>
+    <section class="masthead">
+      <p class="kicker">Reconciliation workbench &middot; runs in your browser</p>
+      <h1>Tie out a ledger against the bank, line by line.</h1>
       <p class="lead">This page runs <a href="https://github.com/vinpreet/recon-kit">recon-kit</a>, an open-source Python engine that matches two financial sources (a ledger against a bank statement, invoices against payments) and explains every exception. It runs unmodified, with pandas and openpyxl, on Pyodide (CPython compiled to WebAssembly).</p>
-      <div class="privacy">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
-        <span><strong>Everything runs locally.</strong> Files you choose are read by Python inside this tab and never uploaded anywhere. The only network traffic is the one-off download of the Python runtime and libraries.</span>
-      </div>
+      <p class="margin-note"><strong>Everything runs locally.</strong> Files you choose are read by Python inside this tab and never uploaded anywhere. The only network traffic is the one-off download of the Python runtime and libraries.</p>
     </section>
 
-    <section class="card" id="boot-card" aria-live="polite">
-      <div class="card-head"><h2>Starting Python</h2><span class="muted small">usually 5-15 seconds on first visit, then cached</span></div>
+    <section class="sheet" id="boot-card" aria-live="polite">
+      <div class="sheet-head"><h2>Opening the workbench</h2><span class="note">usually 5-15 seconds on first visit, then cached</span></div>
       <div class="boot" id="boot">
         <div class="bar"><i></i></div>
         <ol>
@@ -107,11 +62,11 @@
         <button class="tab" role="tab" id="tab-files" aria-selected="false" aria-controls="panel-files">Your own files</button>
       </div>
 
-      <div class="card mode-panel" id="panel-sample" role="tabpanel" aria-labelledby="tab-sample">
-        <div class="card-head">
+      <div class="sheet tabbed" id="panel-sample" role="tabpanel" aria-labelledby="tab-sample">
+        <div class="sheet-head">
           <div>
             <h2>A month of customer payments vs a bank statement</h2>
-            <p class="muted">recon-kit's synthetic generator plants known problems, then the engine has to find them. Change the seed for a different, equally fictional month.</p>
+            <p class="note">recon-kit's synthetic generator plants known problems, then the engine has to find them. Change the seed for a different, equally fictional month.</p>
           </div>
         </div>
         <ul class="planted-list">
@@ -120,33 +75,32 @@
           <li>Payments never received, short payments and credits with no ledger entry</li>
         </ul>
         <div class="seed-row">
-          <label class="field">Seed<input type="number" id="seed" value="7" min="0" max="999999" step="1" inputmode="numeric"></label>
-          <button class="btn primary" id="run-sample" type="button">
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Run sample scenario</button>
+          <label class="field seed">Seed<input type="number" id="seed" value="7" min="0" max="999999" step="1" inputmode="numeric"></label>
+          <button class="btn primary" id="run-sample" type="button">Run sample scenario</button>
           <button class="btn" id="shuffle" type="button" title="Pick a random seed and run">Random seed</button>
         </div>
       </div>
 
-      <div class="card mode-panel" id="panel-files" role="tabpanel" aria-labelledby="tab-files" hidden>
-        <div class="card-head">
+      <div class="sheet tabbed" id="panel-files" role="tabpanel" aria-labelledby="tab-files" hidden>
+        <div class="sheet-head">
           <div>
             <h2>Reconcile two files of your own</h2>
-            <p class="muted">CSV or XLSX (first sheet, header in row 1). Pick which columns hold the reference, amount, date and name.
+            <p class="note">CSV or XLSX (first sheet, header in row 1). Pick which columns hold the reference, amount, date and name.
               No files handy? <a href="#" id="use-sample-files">Load the sample as two CSV files</a>.</p>
           </div>
         </div>
         <div class="grid-2">
           <div class="side" data-side="left">
-            <h3><input class="side-label" type="text" value="Ledger" aria-label="Left source label"><span class="badge">left</span></h3>
+            <h3><input class="side-label" type="text" value="Ledger" aria-label="Left source label"><span class="tag">left</span></h3>
             <label class="drop"><input type="file" accept=".csv,.txt,.xlsx,.xlsm" aria-label="Choose the left file">
-              <strong>Drop a file or click to choose</strong><span class="muted small">.csv or .xlsx</span><span class="file"></span></label>
+              <strong>Drop a file or click to choose</strong><span class="note">.csv or .xlsx</span><span class="file"></span></label>
             <div class="pickers" hidden></div>
             <div class="table-wrap preview" hidden></div>
           </div>
           <div class="side" data-side="right">
-            <h3><input class="side-label" type="text" value="Bank" aria-label="Right source label"><span class="badge">right</span></h3>
+            <h3><input class="side-label" type="text" value="Bank" aria-label="Right source label"><span class="tag">right</span></h3>
             <label class="drop"><input type="file" accept=".csv,.txt,.xlsx,.xlsm" aria-label="Choose the right file">
-              <strong>Drop a file or click to choose</strong><span class="muted small">.csv or .xlsx</span><span class="file"></span></label>
+              <strong>Drop a file or click to choose</strong><span class="note">.csv or .xlsx</span><span class="file"></span></label>
             <div class="pickers" hidden></div>
             <div class="table-wrap preview" hidden></div>
           </div>
@@ -154,51 +108,48 @@
         <div class="rules">
           <label class="field">Amount tolerance<input type="number" id="tolerance" value="0.02" min="0" step="0.01"></label>
           <label class="field">Date window (days)<input type="number" id="window" value="5" min="0" step="1" placeholder="none"></label>
-          <button class="btn primary" id="run-files" type="button" disabled>
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Reconcile files</button>
+          <button class="btn primary" id="run-files" type="button" disabled>Reconcile files</button>
         </div>
         <div id="files-error" class="alert bad" style="margin-top:14px" hidden></div>
       </div>
 
       <div id="results" hidden>
-        <section class="card">
+        <section class="sheet">
           <div class="status-line">
-            <div class="left"><span class="status-pill" id="status-pill"></span><span class="muted small" id="status-meta"></span></div>
+            <div class="left"><span class="status-pill" id="status-pill"></span><span class="note" id="status-meta"></span></div>
             <div class="actions">
-              <button class="btn primary" id="download-xlsx" type="button">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M5 21h14"/></svg>Download Excel report</button>
+              <button class="btn primary" id="download-xlsx" type="button">Download Excel report</button>
               <span id="sample-downloads" class="actions">
                 <button class="btn" type="button" data-csv="ledger">ledger.csv</button>
                 <button class="btn" type="button" data-csv="bank">bank.csv</button>
               </span>
             </div>
           </div>
+          <div class="summary" id="stats"></div>
         </section>
 
-        <section class="stats" id="stats"></section>
-
-        <div class="grid-2" style="margin-top:16px">
-          <section class="card" style="margin:0">
-            <div class="card-head"><h2>Matches by type</h2><span class="muted small" id="match-total"></span></div>
+        <div class="grid-2 pair">
+          <section class="sheet">
+            <div class="sheet-head"><h2>Matches by type</h2><span class="note" id="match-total"></span></div>
             <div class="bars" id="bars"></div>
           </section>
-          <section class="card" style="margin:0" id="planted-card">
-            <div class="card-head"><h2>Planted vs found</h2><span class="badge" id="planted-badge"></span></div>
-            <div class="table-wrap" style="max-height:none">
-              <table class="pvf"><thead><tr><th>Issue</th><th class="num">Planted</th><th class="num">Found</th><th></th></tr></thead><tbody id="planted"></tbody></table>
+          <section class="sheet" id="planted-card">
+            <div class="sheet-head"><h2>Planted vs found</h2><span class="tag" id="planted-badge"></span></div>
+            <div class="table-wrap plain">
+              <table class="pvf"><thead><tr><th>Issue</th><th class="num">Planted</th><th class="num">Found</th><th><span class="sr-only">Check</span></th></tr></thead><tbody id="planted"></tbody></table>
             </div>
-            <p class="muted small" id="planted-note" style="margin:10px 0 0" hidden></p>
+            <p class="note" id="planted-note" style="margin:10px 0 0" hidden></p>
           </section>
-          <section class="card" style="margin:0" id="rules-card" hidden>
-            <div class="card-head"><h2>Rules used</h2></div>
-            <div id="rules-used" class="muted"></div>
+          <section class="sheet" id="rules-card" hidden>
+            <div class="sheet-head"><h2>Rules used</h2></div>
+            <div id="rules-used" class="note"></div>
           </section>
         </div>
 
-        <section class="card">
-          <div class="card-head"><h2>Details</h2><span class="muted small">Every unmatched record comes with a hint from recon-kit</span></div>
-          <div class="tabs" role="tablist" id="detail-tabs" aria-label="Result tables"></div>
-          <div id="detail-body" style="margin-top:12px"></div>
+        <section class="sheet">
+          <div class="sheet-head"><h2>Supporting schedules</h2><span class="note">Every unmatched record comes with a hint from recon-kit</span></div>
+          <div class="tabs sub" role="tablist" id="detail-tabs" aria-label="Result tables"></div>
+          <div id="detail-body"></div>
         </section>
       </div>
     </section>
@@ -207,7 +158,7 @@
   <footer class="foot">
     <div class="wrap">
       <span>All data on this page is fictional and generated in your browser.</span>
-      <span>recon-kit <span id="rk-version"></span> · Pyodide <span class="pv"></span> · <a href="/">vinpreet.github.io</a></span>
+      <span class="mono">recon-kit <span id="rk-version"></span> &middot; Pyodide <span class="pv"></span> &middot; <a href="/">vinpreet.github.io</a></span>
     </div>
   </footer>
 

@@ -1,4 +1,6 @@
-// Shared helpers for the in-browser Python playgrounds: theme toggle, boot progress, Pyodide loader.
+// Shared behaviour for the in-browser Python demos (recon-playground, cron-playground): the Pyodide loader,
+// the boot-progress state machine and the theme toggle. No styling lives here: each page has its own stylesheet
+// and styles the boot panel (li.active / li.done / li.failed, .bar > i, .detail) in its own way.
 (function () {
   "use strict";
 
@@ -8,16 +10,24 @@
 
   // Theme: honours prefers-color-scheme, with the same localStorage override as the main site.
   var root = document.documentElement;
-  try { var saved = localStorage.getItem("theme"); if (saved) root.setAttribute("data-theme", saved); } catch (e) { /* ignore */ }
+  try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved === "dark") root.setAttribute("data-theme", saved); } catch (e) { /* ignore */ }
   function initThemeButton() {
     var btn = document.getElementById("theme");
     if (!btn) return;
+    function sync() {
+      var dark = root.getAttribute("data-theme") === "dark" ||
+        (!root.getAttribute("data-theme") && matchMedia("(prefers-color-scheme: dark)").matches);
+      btn.setAttribute("aria-pressed", String(dark));
+    }
+    sync();
+    try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", sync); } catch (e) { /* old browsers */ }
     btn.addEventListener("click", function () {
       var dark = root.getAttribute("data-theme") === "dark" ||
         (!root.getAttribute("data-theme") && matchMedia("(prefers-color-scheme: dark)").matches);
       var next = dark ? "light" : "dark";
       root.setAttribute("data-theme", next);
       try { localStorage.setItem("theme", next); } catch (e) { /* ignore */ }
+      sync();
     });
   }
 
